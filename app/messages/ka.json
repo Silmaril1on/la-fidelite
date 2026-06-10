@@ -1,0 +1,16 @@
+{
+  "Navigation": {
+    "about": "ჩვენ შესახებ",
+    "explore": "აღმოაჩინე",
+    "contact": "დაგვიკავშირდით"
+  },
+  "Footer": {
+    "about": "ჩვენ შესახებ",
+    "explore": "აღმოაჩინე",
+    "contact": "დაგვიკავშირდით"
+  },
+  "Home": {
+    "primaryDemo": "ძირითადი ფონტი: Jost",
+    "secondaryDemo": "მეორადი ფონტი: Luckiest Guy"
+  }
+}

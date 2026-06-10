@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@source "../../";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-primary-text: #fcb913;
+  --color-secondary-text: #fcf5df;
+  --color-primary-bg: #6b4114;
+  --color-secondary-bg: #a68f5d;
+  --color-cream: #fcf5df;
+  --color-green: #4affd7;
+  --color-orange: #d99d00;
+  --color-gray: #7e7b71;
+  --color-chino: #ccc3a6;
+  --color-gold: #fcb913;
+  --color-emperor: #535353;
+  --color-blue: #0957c3;
+  --color-crimson: #d91a17;
+  --color-choco: #d6a461;
+  --color-violet: #9b59ff;
+  --color-pink: #ff3d81;
+  --color-chocolate: #201405;
+  --color-grey: #7a8fa0;
+  --font-primary: var(--font-jost);
+  --font-secondary: var(--font-luckiest-guy);
+}
+
+@layer utilities {
+  .page-container {
+    @apply w-full min-h-screen flex p-3 lg:p-6;
+  }
+  .text-hover {
+    @apply text-primary-text hover:text-secondary-text duration-300;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jost), Arial, Helvetica, sans-serif;
+}
+
+.primary {
+  font-family: var(--font-jost), Arial, Helvetica, sans-serif;
+}
+
+.secondary {
+  font-family: var(--font-luckiest-guy), Impact, sans-serif;
+}

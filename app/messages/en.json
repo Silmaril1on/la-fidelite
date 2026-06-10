@@ -1,0 +1,16 @@
+{
+  "Navigation": {
+    "about": "About us",
+    "explore": "Explore",
+    "contact": "Contact us"
+  },
+  "Footer": {
+    "about": "About us",
+    "explore": "Explore",
+    "contact": "Contact us"
+  },
+  "Home": {
+    "primaryDemo": "Primary font: Jost",
+    "secondaryDemo": "Secondary font: Luckiest Guy"
+  }
+}

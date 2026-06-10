@@ -1,0 +1,16 @@
+{
+  "Navigation": {
+    "about": "Uber uns",
+    "explore": "Entdecken",
+    "contact": "Kontakt"
+  },
+  "Footer": {
+    "about": "Uber uns",
+    "explore": "Entdecken",
+    "contact": "Kontakt"
+  },
+  "Home": {
+    "primaryDemo": "Primare Schrift: Jost",
+    "secondaryDemo": "Sekundare Schrift: Luckiest Guy"
+  }
+}
