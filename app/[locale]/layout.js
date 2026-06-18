@@ -50,7 +50,9 @@ export default async function RootLayout({ children, params }) {
         <NextIntlClientProvider messages={messages}>
           <StoreProvider>
             <NavigationWrapper />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 flex w-full flex-col min-h-screen">
+              {children}
+            </main>
             <Footer />
             <Toast />
           </StoreProvider>

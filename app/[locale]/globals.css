@@ -14,10 +14,8 @@
   --color-cream: #fcf5df;
   --color-green: #4affd7;
   --color-orange: #d99d00;
-  --color-gray: #7e7b71;
   --color-chino: #ccc3a6;
   --color-gold: #fcb913;
-  --color-emperor: #535353;
   --color-blue: #0957c3;
   --color-crimson: #d91a17;
   --color-choco: #d6a461;
@@ -35,6 +33,20 @@
   }
   .text-hover {
     @apply text-primary-text hover:text-secondary-text duration-300;
+  }
+}
+
+@layer components {
+  .success-hat-modal {
+    @apply -m-5 flex flex-col gap-5 bg-primary-bg p-5;
+  }
+
+  .success-hat-modal__header {
+    @apply flex flex-col gap-1 border-b border-cream/15 pb-4;
+  }
+
+  .success-hat-modal__grid {
+    @apply grid gap-5 md:grid-cols-2 xl:grid-cols-4;
   }
 }
 

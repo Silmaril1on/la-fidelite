@@ -10,6 +10,10 @@ const Input = forwardRef(
       icon,
       iconLabel,
       onIconClick,
+      actionIcon,
+      actionLabel,
+      onActionClick,
+      actionVariant = "default",
       className = "",
       inputClassName = "",
       type = "text",
@@ -26,13 +30,20 @@ const Input = forwardRef(
     ]
       .filter(Boolean)
       .join(" ");
+    const endIcon = actionIcon || icon;
+    const endLabel = actionLabel || iconLabel;
+    const handleEndClick = onActionClick || onIconClick;
+    const actionColor =
+      actionVariant === "danger"
+        ? "text-crimson hover:text-crimson"
+        : "text-emperor hover:text-chocolate";
 
     return (
-      <div className={`flex w-full flex-col gap-2 ${className}`}>
+      <div className={`flex w-full flex-col ${className}`}>
         {label && (
           <label
             htmlFor={inputId}
-            className="text-sm font-semibold text-chocolate"
+            className="text-sm mb-1 font-light text-cream capitalize"
           >
             {label}
             {required && <span className="text-crimson"> *</span>}
@@ -47,32 +58,38 @@ const Input = forwardRef(
             required={required}
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy || undefined}
-            className={`h-12 w-full border border-chino bg-white px-4 text-sm text-chocolate outline-none transition-colors placeholder:text-gray focus:border-gold ${
-              icon ? "pr-11" : ""
+            className={` w-full rounded-sm bg-chino px-4 py-2 text-sm outline-none transition-colors placeholder:text-chocolate/30 text-chocolate ${
+              endIcon ? "pr-11" : ""
             } ${inputClassName}`}
             {...props}
           />
 
-          {icon && (
+          {endIcon && (
             <button
               type="button"
-              aria-label={iconLabel}
-              onClick={onIconClick}
-              className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center text-emperor transition-colors hover:text-chocolate"
+              aria-label={endLabel}
+              onClick={handleEndClick}
+              className={`absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center transition-colors ${actionColor}`}
             >
-              {icon}
+              {endIcon}
             </button>
           )}
         </div>
 
         {note && (
-          <p id={`${inputId}-note`} className="text-xs leading-5 text-emperor">
+          <p
+            id={`${inputId}-note`}
+            className="text-[10px] leading-5 text-cream/75"
+          >
             {note}
           </p>
         )}
 
         {error && (
-          <p id={`${inputId}-error`} className="text-xs font-semibold text-crimson">
+          <p
+            id={`${inputId}-error`}
+            className="text-xs font-semibold text-crimson"
+          >
             {error}
           </p>
         )}

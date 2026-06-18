@@ -2,9 +2,33 @@ create table if not exists public.users (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null,
   email text not null unique,
+  is_admin boolean not null default false,
+  image_url jsonb,
+  country text,
+  city text,
+  address text,
+  phone_number text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.users
+  add column if not exists is_admin boolean not null default false;
+
+alter table public.users
+  add column if not exists image_url jsonb;
+
+alter table public.users
+  add column if not exists country text;
+
+alter table public.users
+  add column if not exists city text;
+
+alter table public.users
+  add column if not exists address text;
+
+alter table public.users
+  add column if not exists phone_number text;
 
 alter table public.users enable row level security;
 
@@ -51,16 +75,25 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.users (id, display_name, email)
+  insert into public.users (id, display_name, email, image_url)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'userName', split_part(new.email, '@', 1)),
-    new.email
+    coalesce(new.raw_user_meta_data->>'display_name', new.raw_user_meta_data->>'userName', new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    new.email,
+    case
+      when coalesce(new.raw_user_meta_data->>'image_url', new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture') is null
+        then null
+      else jsonb_build_object(
+        'sm', coalesce(new.raw_user_meta_data->>'image_url', new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture'),
+        'md', coalesce(new.raw_user_meta_data->>'image_url', new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture')
+      )
+    end
   )
   on conflict (id) do update
     set
       display_name = excluded.display_name,
       email = excluded.email,
+      image_url = excluded.image_url,
       updated_at = now();
 
   return new;

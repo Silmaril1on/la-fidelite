@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "../../../i18n/navigation";
 import LocaleSwitcher from "../../components/elements/LocaleSwitcher";
 import Motion from "../../components/motions/Motion";
-import LoginSection from "./LoginSection";
+import UserProfile from "./UserProfile";
 
 const Navigation = () => {
   const t = useTranslations("Navigation");
@@ -36,7 +36,7 @@ const Navigation = () => {
         >
           La Fidelite
         </Link>
-        <LoginSection />
+        <UserProfile />
       </nav>
     </header>
   );

@@ -4,26 +4,7 @@ import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { clearUser, setAuthenticatedUser } from "../features/userSlice";
 import { supabaseClient } from "../supabase/supabaseClient";
-import { getUserProfile } from "../services/user/auth";
-
-const profileFromSession = (session) => {
-  const user = session?.user;
-
-  if (!user) return null;
-
-  const displayName =
-    user.user_metadata?.display_name ||
-    user.user_metadata?.userName ||
-    user.email?.split("@")[0] ||
-    "User";
-
-  return {
-    id: user.id,
-    display_name: displayName,
-    userName: displayName,
-    email: user.email,
-  };
-};
+import { ensureSessionProfile } from "../services/user/auth";
 
 export default function AuthHydrator() {
   const dispatch = useDispatch();
@@ -39,17 +20,10 @@ export default function AuthHydrator() {
         return;
       }
 
-      const fallbackProfile = profileFromSession(session);
-      let profile = fallbackProfile;
-
-      try {
-        profile = (await getUserProfile(session.user.id)) || fallbackProfile;
-      } catch {
-        profile = fallbackProfile;
-      }
+      const authState = await ensureSessionProfile(session);
 
       if (isMounted) {
-        dispatch(setAuthenticatedUser({ profile, session }));
+        dispatch(setAuthenticatedUser(authState));
       }
     };
 

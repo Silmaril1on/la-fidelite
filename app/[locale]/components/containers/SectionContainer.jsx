@@ -31,13 +31,16 @@ const SectionContainer = ({
   title,
   subTitle,
   children,
-  backgroundColor,
+  className,
   innerLayout,
+  hasMore = false,
+  isLoadingMore = false,
+  loadMoreText = "Load more",
+  loadingMoreText = "Loading...",
+  onLoadMore,
 }) => {
   return (
-    <div
-      className={`${backgroundColor} p-3 lg:p-6 w-full min-h-screen flex flex-col`}
-    >
+    <div className={`${className} p-3 w-full flex flex-col`}>
       <div className="leading-none">
         <motion.h2
           {...sectionTitleMotion}
@@ -48,13 +51,26 @@ const SectionContainer = ({
 
         <motion.p
           {...sectionSubTitleMotion}
-          className="text-secondary-text text-secondary"
+          className="text-secondary-text text-sm leading-none"
         >
           {subTitle}
         </motion.p>
       </div>
 
       <div className={innerLayout}>{children}</div>
+
+      {hasMore && onLoadMore && (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={onLoadMore}
+            disabled={isLoadingMore}
+            className="inline-flex h-11 items-center justify-center bg-secondary-bg px-5 text-xs font-bold uppercase text-secondary-text transition-colors hover:bg-chocolate disabled:cursor-wait disabled:opacity-70"
+          >
+            {isLoadingMore ? loadingMoreText : loadMoreText}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

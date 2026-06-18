@@ -73,10 +73,10 @@ const SwitchButton = ({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange?.(!checked)}
-      className={`relative inline-flex shrink-0 cursor-pointer rounded-full duration-300 ${checked ? "bg-primary/50" : "bg-primary hover:bg-primary/80"} ${s.track}`}
+      className={`relative inline-flex shrink-0 cursor-pointer rounded-full bg-chino ${s.track}`}
     >
       <span
-        className={`absolute ${s.offset} inline-block rounded-full ${checked ? "bg-primary" : "bg-black/60"} shadow transition-transform duration-300 ${s.thumb} ${
+        className={`absolute ${s.offset} inline-block rounded-full bg-primary-bg shadow transition-transform duration-300 ${s.thumb} ${
           checked ? s.translate : "translate-x-0"
         }`}
       />

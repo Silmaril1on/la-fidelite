@@ -17,29 +17,23 @@ export default function NavigationWrapper() {
     "login",
     "register",
     "reset-password",
-    "feed",
     "tasks",
-    "game-settings",
-    "generate-assets",
-    "qr",
-    "task-manager",
   ]);
 
   const isAuthRoute =
     pathname?.endsWith("/login") ||
     pathname?.endsWith("/register") ||
     pathname?.endsWith("/reset-password") ||
-    pathname?.endsWith("/feed") ||
-    pathname?.endsWith("/tasks/objectives") ||
-    pathname?.endsWith("/tasks/active-quests") ||
-    pathname?.endsWith("/tasks/achievements") ||
     pathname?.endsWith("/reset-password/update-password");
+  const isDashboardRoute =
+    effectiveSegments[0] === "dashboard" ||
+    effectiveSegments[0] === "admin-dashboard";
 
   // A user-profile route is a single non-static segment (e.g. /john or /en/john)
   const isUserProfileRoute =
     effectiveSegments.length === 1 && !staticRoutes.has(effectiveSegments[0]);
 
-  if (isAuthRoute || isUserProfileRoute) {
+  if (isAuthRoute || isUserProfileRoute || isDashboardRoute) {
     return null;
   }
 
