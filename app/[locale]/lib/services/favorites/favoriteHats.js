@@ -1,6 +1,9 @@
 const FAVORITES_TABLE = "favorites";
 const FAVORITE_HATS_API = "/api/hats/favorite-hats";
 
+const HAT_SELECT =
+  "id,name,slug,description,price,sale,sale_perc,best_selling,new_collection,is_active,category,quality,color,details,image,gallery";
+
 const assertFavoriteInput = ({ userId, hatId }) => {
   if (!userId) {
     throw new Error("Unauthorized");
@@ -86,6 +89,30 @@ export const removeFavoriteHat = async ({ supabase, userId, hatId }) => {
     favorite: null,
     isFavorite: false,
   };
+};
+
+export const getFavoriteHatsForUser = async ({ supabase, userId }) => {
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+
+  const { data, error } = await supabase
+    .from(FAVORITES_TABLE)
+    .select(`id,created_at,hats:hat_id(${HAT_SELECT})`)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data || [])
+    .map((item) => ({
+      id: item.id,
+      created_at: item.created_at,
+      hat: item.hats,
+    }))
+    .filter((item) => item.hat);
 };
 
 export const fetchFavoriteHatState = async (hatId) => {

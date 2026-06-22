@@ -16,7 +16,7 @@ const dashboardLinks = [
   },
   {
     id: "admin-browse-hats",
-    href: "/admin-dashboard/view-hats",
+    href: "/admin-dashboard/update-hats",
     label: "Update",
     icon: "hats",
     panelId: "admin-browse-hats-panel",

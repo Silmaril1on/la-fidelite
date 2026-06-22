@@ -11,6 +11,8 @@ const variantClasses = {
   fill: "border border-primary-bg bg-primary-bg text-primary-text hover:border-chocolate hover:bg-chocolate",
   outline:
     "border border-primary-bg bg-cream text-primary-bg hover:bg-primary-bg hover:text-primary-text",
+  gradient:
+    "border border-amber-500/60 bg-linear-to-r from-amber-500 via-yellow-500 to-amber-600 text-[#261D14] tracking-wide ",
 };
 
 const Spinner = () => (

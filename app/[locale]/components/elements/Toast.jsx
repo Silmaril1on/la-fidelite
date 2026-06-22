@@ -41,7 +41,7 @@ export default function Toast() {
       animation="bottom"
       role="status"
       aria-live="polite"
-      className={`fixed bottom-10 right-10 z-50 flex max-w-sm items-start gap-3 border px-5 py-4 text-sm font-semibold shadow-2xl ${styles.wrapper}`}
+      className={`fixed bottom-10 right-10 z-100 flex max-w-sm items-start gap-3 border px-5 py-4 text-sm font-semibold shadow-2xl ${styles.wrapper}`}
     >
       <span className="mt-0.5 shrink-0">{styles.icon}</span>
       <p className="leading-6">{toast.msg}</p>

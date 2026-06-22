@@ -1,6 +1,7 @@
 "use client";
+
 import { useCallback, useState } from "react";
-import SectionContainer from "@/app/[locale]/components/containers/SectionContainer";
+import EmptyData from "@/app/[locale]/components/containers/EmptyData";
 import usePagination from "@/app/[locale]/lib/hooks/usePagination";
 import HatCard from "../components/HatCard";
 import CreateBudgetModal from "./CreateBudgetModal";
@@ -9,6 +10,7 @@ const fetchAdminHats = async ({ limit, offset }) => {
   const response = await fetch(
     `/api/hats?view=admin-list&limit=${limit}&offset=${offset}`,
   );
+
   const result = await response.json();
 
   if (!response.ok) {
@@ -24,10 +26,12 @@ const fetchAdminHats = async ({ limit, offset }) => {
 
 const UpdateHats = ({ initialPage }) => {
   const [budgetHat, setBudgetHat] = useState(null);
+
   const fetchPage = useCallback(
     ({ limit, offset }) => fetchAdminHats({ limit, offset }),
     [],
   );
+
   const {
     error,
     hasMore,
@@ -41,21 +45,40 @@ const UpdateHats = ({ initialPage }) => {
     initialPage,
   });
 
+  const emptyStateProps = {
+    title: "Update hats",
+    subTitle: "Edit existing hats and product media.",
+    variant: "adminPanel",
+  };
+
+  if (isLoading) {
+    return (
+      <EmptyData
+        {...emptyStateProps}
+        isLoading
+        loadingMessage="Loading hats..."
+      />
+    );
+  }
+
+  if (!hats.length) {
+    return (
+      <EmptyData {...emptyStateProps} message="No hats found.">
+        {error && <p className="text-sm font-bold text-crimson">{error}</p>}
+      </EmptyData>
+    );
+  }
+
   return (
-    <SectionContainer
-      className="rounded-md bg-primary-bg h-full"
-      title="Update hats"
-      subTitle="Edit existing hats and product media."
-      innerLayout="mt-5 flex flex-col gap-3"
-      hasMore={hasMore}
-      isLoadingMore={isLoadingMore}
-      onLoadMore={loadMore}
-    >
-      {isLoading ? (
-        <div className="flex min-h-52 items-center justify-center text-sm font-bold uppercase text-secondary-text">
-          Loading hats...
-        </div>
-      ) : hats.length ? (
+    <section className="flex h-full w-full flex-col rounded-md bg-primary-bg p-3">
+      <div className="leading-none">
+        <h2 className="text-2xl font-bold text-primary-text">Update hats</h2>
+        <p className="text-sm leading-none text-secondary-text">
+          Edit existing hats and product media.
+        </p>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-3">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {hats.map((hat) => (
             <HatCard
@@ -66,11 +89,20 @@ const UpdateHats = ({ initialPage }) => {
             />
           ))}
         </div>
-      ) : (
-        <div className="flex min-h-52 items-center justify-center border border-chino text-sm font-bold uppercase text-secondary-text">
-          No hats found.
-        </div>
-      )}
+
+        {hasMore && (
+          <div className="mt-3 flex justify-center">
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={isLoadingMore}
+              className="inline-flex h-11 items-center justify-center bg-secondary-bg px-5 text-xs font-bold uppercase text-secondary-text transition-colors hover:bg-chocolate disabled:cursor-wait disabled:opacity-70"
+            >
+              {isLoadingMore ? "Loading..." : "Load more"}
+            </button>
+          </div>
+        )}
+      </div>
 
       {error && <p className="text-sm font-bold text-crimson">{error}</p>}
 
@@ -79,7 +111,7 @@ const UpdateHats = ({ initialPage }) => {
         isOpen={Boolean(budgetHat)}
         onClose={() => setBudgetHat(null)}
       />
-    </SectionContainer>
+    </section>
   );
 };
 

@@ -325,7 +325,9 @@ export const getHatsForAdmin = async (
   const to = safeOffset + safeLimit - 1;
   const { data, error, count } = await supabaseAdmin
     .from(HATS_TABLE)
-    .select("id,name,image_sm:image->>sm,price", { count: "exact" })
+    .select("id,name, slug, count, image_sm:image->>sm,price", {
+      count: "exact",
+    })
     .order("created_at", { ascending: false })
     .range(from, to);
 
@@ -338,6 +340,8 @@ export const getHatsForAdmin = async (
     name: hat.name,
     price: hat.price,
     image: hat.image_sm ? { sm: hat.image_sm } : null,
+    count: hat.count,
+    slug: hat.slug,
   }));
 
   return {
@@ -372,6 +376,24 @@ export const getSingleHat = async (supabaseAdmin, id) => {
     .from(HATS_TABLE)
     .select("*")
     .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return normalizeHat(data);
+};
+
+export const getHatBySlug = async (supabaseAdmin, slug) => {
+  if (!slug) {
+    throw new Error("Hat slug is required.");
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from(HATS_TABLE)
+    .select("*")
+    .eq("slug", slug)
     .maybeSingle();
 
   if (error) {

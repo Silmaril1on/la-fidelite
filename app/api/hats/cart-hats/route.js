@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "../../../[locale]/lib/supabase/supabaseServer";
 import {
@@ -42,6 +43,11 @@ const getRequestPayload = async (request) => {
 
 const getStatus = (error) => (error.message === "Unauthorized" ? 401 : 400);
 
+const revalidateCart = () => {
+  revalidateTag("cart-items");
+  revalidatePath("/dashboard/shopping-cart");
+};
+
 export async function GET(request) {
   try {
     const { supabase, user } = await getRequestContext();
@@ -68,6 +74,8 @@ export async function POST(request) {
       hatId: payload?.hatId,
       quantity: payload?.quantity,
     });
+
+    revalidateCart();
 
     return NextResponse.json(state, { status: 201 });
   } catch (error) {

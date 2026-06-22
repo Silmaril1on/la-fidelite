@@ -2,7 +2,7 @@ export const fadeVariant = {
   initial: { opacity: 0 },
   animate: {
     opacity: 1,
-    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.3 },
   },
   exit: {
     opacity: 0,
@@ -75,14 +75,14 @@ export const slideBottomVariant = {
 };
 
 export const scaleVariant = {
-  initial: { scale: 0.8, opacity: 0 },
+  initial: { scale: 0, opacity: 0 },
   animate: {
     scale: 1,
     opacity: 1,
     transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
   },
   exit: {
-    scale: 0.8,
+    scale: 0,
     opacity: 0,
     transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
   },

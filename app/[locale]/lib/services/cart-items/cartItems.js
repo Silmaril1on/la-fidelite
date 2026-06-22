@@ -1,6 +1,8 @@
 const CART_ITEMS_TABLE = "cart_items";
 const CART_HATS_API = "/api/hats/cart-hats";
 
+const CART_HAT_SELECT = "id,name,slug,price,image";
+
 const assertCartInput = ({ userId, hatId }) => {
   if (!userId) {
     throw new Error("Unauthorized");
@@ -88,6 +90,34 @@ export const addCartHat = async ({ supabase, userId, hatId, quantity = 1 }) => {
     cartItem: data,
     quantity: Number(data.quantity ?? 0),
   };
+};
+
+export const getCartItemsForUser = async ({ supabase, userId }) => {
+  if (!userId) {
+    throw new Error("Unauthorized");
+  }
+
+  const { data, error } = await supabase
+    .from(CART_ITEMS_TABLE)
+    .select(
+      `id,user_id,hat_id,quantity,created_at,updated_at,hats:hat_id(${CART_HAT_SELECT})`,
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data || [])
+    .map((item) => ({
+      id: item.id,
+      quantity: Number(item.quantity ?? 0),
+      created_at: item.created_at,
+      updated_at: item.updated_at,
+      hat: item.hats,
+    }))
+    .filter((item) => item.hat);
 };
 
 export const fetchCartHatState = async (hatId) => {

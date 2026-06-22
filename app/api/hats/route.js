@@ -40,10 +40,15 @@ const getRequestAdmin = async () => {
   return user;
 };
 
-const revalidateHatPaths = () => {
+const revalidateHatPaths = (hat) => {
   revalidateTag("admin-hats");
+  revalidateTag("hat-profile");
   revalidatePath("/admin-dashboard/create-hats");
-  revalidatePath("/admin-dashboard/view-hats");
+  revalidatePath("/admin-dashboard/update-hats");
+
+  if (hat?.slug) {
+    revalidatePath(`/${hat.slug}`);
+  }
 };
 
 const getRequestId = async (request) => {
@@ -97,7 +102,7 @@ export async function POST(request) {
       files: hatFilesFromFormData(formData),
     });
 
-    revalidateHatPaths();
+    revalidateHatPaths(hat);
 
     return NextResponse.json({ hat }, { status: 201 });
   } catch (error) {
@@ -121,7 +126,7 @@ export async function PUT(request) {
       mode: "put",
     });
 
-    revalidateHatPaths();
+    revalidateHatPaths(hat);
 
     return NextResponse.json({ hat });
   } catch (error) {
@@ -145,7 +150,7 @@ export async function PATCH(request) {
       mode: "patch",
     });
 
-    revalidateHatPaths();
+    revalidateHatPaths(hat);
 
     return NextResponse.json({ hat });
   } catch (error) {
@@ -165,7 +170,7 @@ export async function DELETE(request) {
       await getRequestId(request),
     );
 
-    revalidateHatPaths();
+    revalidateHatPaths(hat);
 
     return NextResponse.json({ hat });
   } catch (error) {

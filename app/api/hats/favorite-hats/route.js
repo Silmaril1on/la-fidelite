@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "../../../[locale]/lib/supabase/supabaseServer";
 import { getCurrentUser } from "../../../[locale]/lib/services/user/userProfile";
@@ -39,6 +40,11 @@ const getHatIdFromRequest = async (request) => {
 
 const getStatus = (error) => (error.message === "Unauthorized" ? 401 : 400);
 
+const revalidateFavorites = () => {
+  revalidateTag("favorite-hats");
+  revalidatePath("/dashboard/favorites");
+};
+
 export async function GET(request) {
   try {
     const { supabase, user } = await getRequestContext();
@@ -63,6 +69,8 @@ export async function POST(request) {
       hatId: await getHatIdFromRequest(request),
     });
 
+    revalidateFavorites();
+
     return NextResponse.json(state, { status: 201 });
   } catch (error) {
     return jsonError(error.message, getStatus(error));
@@ -77,6 +85,8 @@ export async function DELETE(request) {
       userId: user.id,
       hatId: await getHatIdFromRequest(request),
     });
+
+    revalidateFavorites();
 
     return NextResponse.json(state);
   } catch (error) {

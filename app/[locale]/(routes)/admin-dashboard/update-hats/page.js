@@ -16,7 +16,7 @@ const ADMIN_HATS_LIMIT = 20;
 const getCachedAdminHatsPage = unstable_cache(
   async (limit, offset) =>
     getHatsForAdmin(createSupabaseAdminClient(), { limit, offset }),
-  ["admin-hats-page-sm-v1"],
+  ["admin-hats-page-admin-list-v2"],
   {
     revalidate: 3600,
     tags: ["admin-hats"],

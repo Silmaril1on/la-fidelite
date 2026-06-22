@@ -20,29 +20,19 @@ const menuLinks = [
     icon: "orders",
     ariaLabel: "Open your orders dashboard page",
   },
-];
-
-const discoverLinks = [
   {
-    id: "dashboard-earth",
-    href: "/dashboard/my-profile",
-    label: "Earth",
-    icon: "earth",
-    ariaLabel: "Open Earth discovery page",
+    id: "dashboard-cart",
+    href: "/dashboard/shopping-cart",
+    label: "Cart",
+    icon: "cart",
+    ariaLabel: "Open your cart dashboard page",
   },
   {
-    id: "dashboard-mart",
-    href: "/dashboard/orders",
-    label: "Mart",
-    icon: "mart",
-    ariaLabel: "Open Mart discovery page",
-  },
-  {
-    id: "dashboard-venus",
-    href: "/dashboard/my-profile",
-    label: "Venus",
-    icon: "venus",
-    ariaLabel: "Open Venus discovery page",
+    id: "dashboard-favorite",
+    href: "/dashboard/favorites",
+    label: "Favorites",
+    icon: "favorites",
+    ariaLabel: "Open your favorites dashboard page",
   },
 ];
 
@@ -52,14 +42,9 @@ const dashboardSections = [
     title: "Menu",
     links: menuLinks,
   },
-  {
-    id: "dashboard-discover-section",
-    title: "Discover",
-    links: discoverLinks,
-  },
 ];
 
-const mobileLinks = [...menuLinks, ...discoverLinks];
+const mobileLinks = [...menuLinks];
 
 export default function DashboardLayout({ children }) {
   return (

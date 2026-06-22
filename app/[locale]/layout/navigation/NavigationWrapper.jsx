@@ -29,11 +29,7 @@ export default function NavigationWrapper() {
     effectiveSegments[0] === "dashboard" ||
     effectiveSegments[0] === "admin-dashboard";
 
-  // A user-profile route is a single non-static segment (e.g. /john or /en/john)
-  const isUserProfileRoute =
-    effectiveSegments.length === 1 && !staticRoutes.has(effectiveSegments[0]);
-
-  if (isAuthRoute || isUserProfileRoute || isDashboardRoute) {
+  if (isAuthRoute || isDashboardRoute) {
     return null;
   }
 

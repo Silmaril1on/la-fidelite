@@ -284,6 +284,71 @@ const RepeatableFieldGroup = ({
   </div>
 );
 
+const SkeletonBlock = ({ className = "" }) => (
+  <div
+    className={`animate-pulse rounded-sm bg-gradient-to-r from-chino/35 via-cream/20 to-chino/55 shadow-[0_0_24px_rgba(255,185,64,0.08)] ${className}`}
+  />
+);
+
+const ImageLoadingSkeleton = () => (
+  <SectionContainer
+    title="Hat Images"
+    subTitle="Primary hat image & gallery images"
+    className="rounded-md bg-primary-bg"
+    innerLayout="mt-2 grid grid-cols-2 gap-2"
+  >
+    <SkeletonBlock className="h-72" />
+    <div className="grid grid-cols-3 content-end gap-2">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <SkeletonBlock key={index} className="aspect-square" />
+      ))}
+    </div>
+  </SectionContainer>
+);
+
+const EmptyLoadingSkeleton = () => (
+  <SectionContainer
+    className="rounded-md bg-primary-bg"
+    innerLayout="h-full min-h-72 grid gap-3"
+  >
+    <SkeletonBlock className="h-8 w-2/3" />
+    <SkeletonBlock className="h-32" />
+    <SkeletonBlock className="h-10 w-1/2" />
+  </SectionContainer>
+);
+
+const InfoLoadingSkeleton = ({ title, subTitle }) => (
+  <SectionContainer
+    title={title}
+    subTitle={subTitle}
+    className="flex flex-col rounded-md bg-primary-bg"
+    innerLayout="mt-2 space-y-5"
+  >
+    <div className="grid gap-4 md:grid-cols-2">
+      <SkeletonBlock className="h-16" />
+      <SkeletonBlock className="h-16" />
+    </div>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <SkeletonBlock className="h-36" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <SkeletonBlock key={index} className="h-16" />
+        ))}
+      </div>
+    </div>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <SkeletonBlock key={index} className="h-12" />
+      ))}
+    </div>
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <SkeletonBlock key={index} className="h-28" />
+      ))}
+    </div>
+  </SectionContainer>
+);
+
 export default function CreateHats() {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -528,6 +593,21 @@ export default function CreateHats() {
     }
   };
 
+  if (isEditMode && isLoadingHat) {
+    return (
+      <form className="flex flex-col gap-3">
+        <div className="flex gap-3">
+          <ImageLoadingSkeleton />
+          <EmptyLoadingSkeleton />
+        </div>
+        <InfoLoadingSkeleton
+          title="Update Hat Information"
+          subTitle="Update existing hat information by fields"
+        />
+      </form>
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <div className="flex gap-3">
@@ -586,12 +666,6 @@ export default function CreateHats() {
         className="flex flex-col bg-primary-bg rounded-md"
         innerLayout="mt-2"
       >
-        {isLoadingHat && (
-          <div className="mb-3 text-sm font-bold uppercase text-secondary-text">
-            Loading hat...
-          </div>
-        )}
-
         {identityGroup && (
           <div className={identityGroup.layout}>
             {identityGroup.fields.map((field) => (

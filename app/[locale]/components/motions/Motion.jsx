@@ -14,6 +14,8 @@ const Motion = ({
   className = "",
   animation,
   stagger = false,
+  staggerChildren = 0.1,
+  delayChildren = 0,
   delay = 0,
   onClick,
   onMouseEnter,
@@ -81,6 +83,12 @@ const Motion = ({
             ...animationVariantBase.animate?.transition,
             delay:
               (animationVariantBase.animate?.transition?.delay || 0) + delay,
+            ...(stagger
+              ? {
+                  staggerChildren,
+                  delayChildren,
+                }
+              : {}),
           },
         },
         exit: animationVariantBase.exit

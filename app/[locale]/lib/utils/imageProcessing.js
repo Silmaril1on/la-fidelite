@@ -168,3 +168,30 @@ export const createHatGalleryImageVariants = async (file) => {
 
   return { sm, lg };
 };
+
+export const createReviewImageVariants = async (file) => {
+  if (!file?.type?.startsWith("image/")) {
+    throw new Error("Upload an image file.");
+  }
+
+  const baseName = file.name.replace(/\.[^/.]+$/, "") || "hat-feedback";
+
+  const [sm, md] = await Promise.all([
+    createResizedImageVariant({
+      file,
+      maxSize: 160,
+      quality: 0.76,
+      fileName: baseName,
+      suffix: "sm",
+    }),
+    createResizedImageVariant({
+      file,
+      maxSize: 900,
+      quality: 0.84,
+      fileName: baseName,
+      suffix: "md",
+    }),
+  ]);
+
+  return { sm, md };
+};

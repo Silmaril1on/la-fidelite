@@ -27,7 +27,7 @@ const iconMap = {
   earth: FiGlobe,
   favorites: FiHeart,
   hats: FiPackage,
-  mart: FiShoppingCart,
+  cart: FiShoppingCart,
   orders: FiShoppingBag,
   profile: FiUser,
   venus: FiStar,

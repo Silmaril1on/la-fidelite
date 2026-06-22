@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FiEdit3, FiPackage, FiSliders } from "react-icons/fi";
 import Button from "@/app/[locale]/components/buttons/Button";
+import { Link } from "@/app/i18n/navigation";
 
 const getImageSrc = (image) => {
   if (!image) return "";
@@ -31,7 +32,10 @@ export default function HatCard({
   onClick,
 }) {
   const imageSrc = getImageSrc(hat?.image);
+  const profileHref = hat?.slug ? `/${hat.slug}` : null;
   const isInteractive = Boolean(onClick);
+  const LinkWrapper = profileHref && !isInteractive ? Link : "div";
+  const linkProps = profileHref && !isInteractive ? { href: profileHref } : {};
 
   return (
     <article
@@ -46,36 +50,46 @@ export default function HatCard({
         event.preventDefault();
         onClick?.(event);
       }}
-      className={`grid grid-cols-[6rem_1fr] gap-4 rounded-md border bg-chino/80 p-3 text-primary-text transition ${
-        active
-          ? "border-gold shadow-[0_0_0_1px_rgba(255,185,64,0.35)]"
-          : "border-chino hover:border-gold/70"
-      } ${isInteractive ? "cursor-pointer" : ""} ${className}`}
+      className={`grid grid-cols-[6rem_1fr] gap-3 rounded-md bg-chino/60 p-3 ${isInteractive ? "cursor-pointer" : ""} ${className}`}
     >
-      <div className="relative h-24 w-24 overflow-hidden rounded-sm bg-primary-bg text-gold/70">
+      <LinkWrapper
+        {...linkProps}
+        className="relative h-24 w-24 overflow-hidden rounded-sm bg-primary-bg text-gold/70 shadow-xl"
+      >
         {imageSrc ? (
           <Image
             src={imageSrc}
             alt={hat?.name || ""}
             fill
             sizes="96px"
-            className="object-cover"
+            className="object-cover transition-transform duration-300 hover:scale-105"
           />
         ) : (
           <div className="flex h-full items-center justify-center">
             <FiPackage aria-hidden="true" className="size-8" />
           </div>
         )}
-      </div>
+      </LinkWrapper>
 
-      <div className="flex min-w-0 flex-col justify-center gap-2">
+      <div className="flex min-w-0 flex-col justify-between gap-2 ">
         <div className="min-w-0">
-          <h3 className="truncate text-base font-black text-gold">
-            {hat?.name || "Untitled hat"}
-          </h3>
-          <p className="text-sm font-black text-primary-text">
+          <LinkWrapper
+            {...linkProps}
+            className="block min-w-0 text-cream hover:text-gold"
+          >
+            <h3 className="truncate text-base font-black">
+              {hat?.name || "Untitled hat"}
+            </h3>
+          </LinkWrapper>
+          <p className="text-sm font-black text-primary-bg/80">
             {formatPrice(hat?.price)}
           </p>
+          {hat?.count !== undefined && (
+            <div className="text-cream text-xs space-x-1">
+              <span>In Stock:</span>
+              <b>{hat.count}</b>
+            </div>
+          )}
         </div>
 
         {(editHref || onBudgetClick) && (
@@ -83,7 +97,6 @@ export default function HatCard({
             {editHref && (
               <Button
                 text="Edit"
-                icon={<FiEdit3 aria-hidden="true" />}
                 size="sm"
                 href={editHref}
                 onClick={(event) => event.stopPropagation()}
@@ -91,8 +104,7 @@ export default function HatCard({
             )}
             {onBudgetClick && (
               <Button
-                text="Create budget"
-                icon={<FiSliders aria-hidden="true" />}
+                text="Budget"
                 size="sm"
                 onClick={(event) => {
                   event.stopPropagation();

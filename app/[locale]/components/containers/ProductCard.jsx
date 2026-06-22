@@ -26,6 +26,8 @@ import {
   selectUserProfile,
   selectUserStatus,
 } from "../../lib/features/userSlice";
+import Button from "../buttons/Button";
+import { Link } from "../../../i18n/navigation";
 
 export const PRODUCT_CARD_VARIANTS = ["card-01"];
 
@@ -86,7 +88,17 @@ const PriceValue = ({ hat, className = "" }) => {
   );
 };
 
-const useProductCardActions = (hat, { enabled = true } = {}) => {
+const HatProfileLink = ({ hat, children, className = "" }) => {
+  if (!hat?.slug) return children;
+
+  return (
+    <Link href={`/${hat.slug}`} className={className}>
+      {children}
+    </Link>
+  );
+};
+
+export const useProductCardActions = (hat, { enabled = true } = {}) => {
   const dispatch = useDispatch();
   const profile = useSelector(selectUserProfile);
   const userStatus = useSelector(selectUserStatus);
@@ -104,16 +116,16 @@ const useProductCardActions = (hat, { enabled = true } = {}) => {
     enabled && isAuthenticated && hatId
       ? ["cart-hat-state", userId, hatId]
       : null;
-  const { data: favoriteState, mutate: mutateFavoriteState } = useSWR(
-    favoriteKey,
-    () => fetchFavoriteHatState(hatId),
-    {
-      dedupingInterval: 60000,
-      keepPreviousData: true,
-      revalidateOnFocus: false,
-      revalidateIfStale: false,
-    },
-  );
+  const {
+    data: favoriteState,
+    isLoading: isFavoriteStateLoading,
+    mutate: mutateFavoriteState,
+  } = useSWR(favoriteKey, () => fetchFavoriteHatState(hatId), {
+    dedupingInterval: 60000,
+    keepPreviousData: true,
+    revalidateOnFocus: false,
+    revalidateIfStale: false,
+  });
   const { data: cartState, mutate: mutateCartState } = useSWR(
     cartKey,
     () => fetchCartHatState(hatId),
@@ -218,7 +230,7 @@ const useProductCardActions = (hat, { enabled = true } = {}) => {
     handleFavoriteClick,
     isCartLoading,
     isFavorite,
-    isFavoriteLoading,
+    isFavoriteLoading: isFavoriteLoading || isFavoriteStateLoading,
   };
 };
 
@@ -249,7 +261,7 @@ const ProductImage = ({
   );
 };
 
-const FavoriteButton = ({
+export const FavoriteButton = ({
   isFavorite,
   isLoading,
   onClick,
@@ -399,7 +411,13 @@ export default function ProductCard({
   className = "",
 }) {
   if (horizontal || variant === "horizontal") {
-    return <HorizontalProductCard variant={variant} hat={hat} className={className} />;
+    return (
+      <HorizontalProductCard
+        variant={variant}
+        hat={hat}
+        className={className}
+      />
+    );
   }
 
   return <VerticalProductCard hat={hat} className={className} />;
@@ -421,7 +439,9 @@ function VerticalProductCard({ hat, className = "" }) {
       className={`group overflow-hidden rounded-xl border border-yellow-600 bg-[#261D14] p-1 shadow-2xl ${className}`}
     >
       <div className="relative">
-        <ProductImage hat={hat} />
+        <HatProfileLink hat={hat} className="block">
+          <ProductImage hat={hat} />
+        </HatProfileLink>
         <StatusBadges hat={hat} />
         <FavoriteButton
           isFavorite={isFavorite}
@@ -432,7 +452,7 @@ function VerticalProductCard({ hat, className = "" }) {
       </div>
       <div className="flex flex-col gap-1 px-1 pb-1 pt-2 text-center">
         <SectionLabel>{categoryLabel}</SectionLabel>
-        <h3 className=" text-2xl font-black leading-tight text-cream ">
+        <h3 className=" text-2xl font-black leading-tight text-cream">
           {title}
         </h3>
         <QualityValues values={hat?.quality} />
@@ -442,30 +462,22 @@ function VerticalProductCard({ hat, className = "" }) {
           <div className="flex items-center rounded-sm border border-gold/35 px-4 text-left text-xl font-black text-gold">
             <PriceValue hat={hat} />
           </div>
-          <button
-            type="button"
-            disabled={isCartLoading}
+          <Button
+            text="Add to cart"
+            icon={<FiShoppingBag aria-hidden="true" className="size-4" />}
+            variant="gradient"
+            size="sm"
             onClick={handleAddToCart}
-            className="inline-flex items-center justify-center gap-2 rounded-sm bg-linear-to-r from-amber-500 via-yellow-500 to-amber-600 px-2 text-xs font-black uppercase tracking-wide text-[#261D14] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-80"
-          >
-            {isCartLoading ? (
-              <Spinner />
-            ) : (
-              <FiShoppingBag aria-hidden="true" className="size-4" />
-            )}
-            Add to cart
-          </button>
+            loading={isCartLoading}
+            className="rounded-sm px-2 text-xs font-black"
+          />
         </div>
       </div>
     </article>
   );
 }
 
-export function HorizontalProductCard({
-  hat,
-  className = "",
-  variant,
-}) {
+export function HorizontalProductCard({ hat, className = "", variant }) {
   const title = hat?.name || "Untitled hat";
   const categoryLabel = list(hat?.category)[0] || "Summer model";
   const {
@@ -481,10 +493,12 @@ export function HorizontalProductCard({
       className={`group grid overflow-hidden rounded-xl border border-yellow-600 bg-[#261D14] p-1 shadow-2xl transition-colors lg:grid-cols-[2.5fr_2.5fr_1.5fr]   ${className}`}
     >
       <div className="relative">
-        <ProductImage
-          hat={hat}
-          className="relative h-full min-h-32 overflow-hidden rounded-l-lg"
-        />
+        <HatProfileLink hat={hat} className="block h-full">
+          <ProductImage
+            hat={hat}
+            className="relative h-full min-h-32 overflow-hidden rounded-l-lg"
+          />
+        </HatProfileLink>
         <StatusBadges hat={hat} />
         <SaleBadge hat={hat} />
       </div>
@@ -507,19 +521,15 @@ export function HorizontalProductCard({
             className="static shrink-0"
           />
         </div>
-        <button
-          type="button"
-          disabled={isCartLoading}
+        <Button
+          text="Add to cart"
+          icon={<FiShoppingBag aria-hidden="true" className="size-4" />}
+          variant="gradient"
+          size="sm"
           onClick={handleAddToCart}
-          className="inline-flex  py-2 items-center justify-center gap-2 rounded-sm bg-linear-to-r from-amber-500 via-yellow-500 to-amber-600 px-4 text-xs font-black uppercase tracking-wide text-[#261D14] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-80"
-        >
-          {isCartLoading ? (
-            <Spinner />
-          ) : (
-            <FiShoppingBag aria-hidden="true" className="size-4" />
-          )}
-          Add to cart
-        </button>
+          loading={isCartLoading}
+          className="rounded-sm px-4 py-2 text-xs font-black"
+        />
       </div>
     </article>
   );
