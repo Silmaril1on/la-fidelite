@@ -39,7 +39,7 @@ export default function Button({
 }) {
   const isDisabled = disabled || loading;
   const contentText = loading ? loadingText : text;
-  const classes = `inline-flex items-center justify-center rounded-xs font-bold uppercase leading-none transition-colors disabled:cursor-wait disabled:opacity-70 ${
+  const classes = `inline-flex items-center justify-center rounded-xs cursor-pointer font-bold uppercase leading-none transition-colors disabled:cursor-wait disabled:opacity-70 ${
     sizeClasses[size] ?? sizeClasses.md
   } ${variantClasses[variant] ?? variantClasses.fill} ${className}`;
   const content = (

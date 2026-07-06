@@ -76,8 +76,8 @@ export default function HatFeedbacks({
       [5, 4, 3, 2, 1].map((rating) => ({
         rating,
         count:
-          summary.ratingCounts?.find((item) => item.rating === rating)
-            ?.count || 0,
+          summary.ratingCounts?.find((item) => item.rating === rating)?.count ||
+          0,
       })),
     [summary.ratingCounts],
   );
@@ -100,20 +100,18 @@ export default function HatFeedbacks({
   }
 
   return (
-    <CardContainer
-      className="relative z-10 mx-auto w-full lg:w-[90%] rounded-md p-5  shadow-2xl"
-    >
+    <CardContainer className="relative z-10 mx-auto w-full lg:w-[90%] rounded-md p-5  shadow-2xl">
       <div className="mb-5 flex items-center justify-between gap-4">
         <h2 className="text-xl font-bold">Rating & Reviews</h2>
         {isLoading && <Spinner label="Loading reviews" />}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.4fr]">
-        <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-center">
+      <div className="grid gap-5 px-3 lg:grid-cols-[0.9fr_1.4fr]">
+        <div className="grid gap-7 sm:grid-cols-[auto_1fr] sm:items-center">
           <div>
-            <p className="text-7xl font-black leading-none">
+            <p className="text-6xl font-black leading-none">
               {summary.averageRating.toFixed(1).replace(".", ",")}
-              <span className="ml-2 text-2xl font-bold text-chino">/5</span>
+              <span className="ml-2 text-xl font-bold text-chino">/5</span>
             </p>
             <p className="mt-3 text-sm text-cream">({summary.total} reviews)</p>
           </div>
@@ -155,7 +153,7 @@ export default function HatFeedbacks({
             getDotLabel={(index) => `Show review ${index + 1}`}
           >
             {({ item: activeReview }) => (
-              <article className="min-h-54 rounded-xl border border-chocolate/10 m-3 bg-chino/20 p-5 shadow-[0px_0px_15px_rgba(0,0,0,0.2)]">
+              <article className="min-h-54 rounded-xl border border-chocolate/10 m-3 bg-chino/20 p-5 ">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <span className="relative size-10 overflow-hidden rounded-full">

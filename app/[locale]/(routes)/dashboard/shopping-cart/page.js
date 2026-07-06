@@ -5,7 +5,10 @@ import {
   createSupabaseAdminClient,
   createSupabaseServerClient,
 } from "../../../lib/supabase/supabaseServer";
-import { getCurrentUser } from "../../../lib/services/user/userProfile";
+import {
+  getCurrentUser,
+  getUserProfileById,
+} from "../../../lib/services/user/userProfile";
 import { getCartItemsForUser } from "../../../lib/services/cart-items/cartItems";
 import ShoppingCart from "./ShoppingCart";
 
@@ -37,6 +40,7 @@ export default async function ShoppingCartPage() {
   }
 
   const items = await getCachedCartItems(user.id);
+  const profile = await getUserProfileById(createSupabaseAdminClient(), user.id);
 
-  return <ShoppingCart items={items} />;
+  return <ShoppingCart items={items} profile={profile} />;
 }

@@ -92,6 +92,36 @@ export const addCartHat = async ({ supabase, userId, hatId, quantity = 1 }) => {
   };
 };
 
+export const updateCartHatQuantity = async ({
+  supabase,
+  userId,
+  hatId,
+  quantity = 1,
+}) => {
+  assertCartInput({ userId, hatId });
+
+  const amount = Math.max(1, Number(quantity) || 1);
+  const { data, error } = await supabase
+    .from(CART_ITEMS_TABLE)
+    .update({
+      quantity: amount,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId)
+    .eq("hat_id", hatId)
+    .select("id,user_id,hat_id,quantity,created_at,updated_at")
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return {
+    cartItem: data,
+    quantity: Number(data.quantity ?? 0),
+  };
+};
+
 export const getCartItemsForUser = async ({ supabase, userId }) => {
   if (!userId) {
     throw new Error("Unauthorized");
@@ -135,6 +165,18 @@ export const createCartHat = async (hatId, quantity = 1) =>
   parseCartResponse(
     await fetch(CART_HATS_API, {
       method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ hatId, quantity }),
+    }),
+  );
+
+export const setCartHatQuantity = async (hatId, quantity = 1) =>
+  parseCartResponse(
+    await fetch(CART_HATS_API, {
+      method: "PATCH",
       credentials: "same-origin",
       headers: {
         "Content-Type": "application/json",

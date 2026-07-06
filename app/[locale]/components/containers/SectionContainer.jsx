@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { motion } from "framer-motion";
+import { capitalizeFirst } from "../../lib/utils/helpers";
 
 const viewport = {
   once: true,
@@ -44,7 +45,7 @@ const SectionContainer = ({
       <div className="leading-none">
         <motion.h2
           {...sectionTitleMotion}
-          className="text-2xl font-bold text-primary-text"
+          className="text-2xl font-bold text-primary-text capitalize"
         >
           {title}
         </motion.h2>
@@ -53,10 +54,9 @@ const SectionContainer = ({
           {...sectionSubTitleMotion}
           className="text-secondary-text text-sm leading-none"
         >
-          {subTitle}
+          {capitalizeFirst(subTitle)}
         </motion.p>
       </div>
-
       <div className={innerLayout}>{children}</div>
 
       {hasMore && onLoadMore && (

@@ -1,10 +1,15 @@
 "use client";
-
-import { FiShoppingBag } from "react-icons/fi";
+import { useMemo, useState } from "react";
+import { useDispatch } from "react-redux";
+import { FaShoppingBag } from "react-icons/fa";
 import Button from "@/app/[locale]/components/buttons/Button";
-import CardContainer from "@/app/[locale]/components/containers/CardContainer";
 import EmptyData from "@/app/[locale]/components/containers/EmptyData";
-import HatCard from "../../admin-dashboard/components/HatCard";
+import { toastStateFromRedux } from "@/app/[locale]/lib/features/toastSlice";
+import { setCartHatQuantity } from "@/app/[locale]/lib/services/cart-items/cartItems";
+import { Link } from "@/app/i18n/navigation";
+import HatCard from "../../../components/containers/HatCard";
+import SectionContainer from "@/app/[locale]/components/containers/SectionContainer";
+import OrderCheckoutModal from "./OrderCheckoutModal";
 
 const formatPrice = (price) => {
   if (price === null || price === undefined || price === "") return "$0";
@@ -17,58 +22,197 @@ const formatPrice = (price) => {
   }).format(Math.round(Number(price)));
 };
 
-const CartItem = ({ item }) => {
+const getErrorMessage = (error) =>
+  error?.message || "Unable to update your cart. Please try again.";
+
+const CartItem = ({ item, isUpdating, onQuantityChange }) => {
   const hat = item.hat;
   const quantity = Number(item.quantity || 1);
-  const lineTotal = Number(hat?.price || 0) * quantity;
 
   return (
-    <CardContainer contentClassName="grid gap-4 lg:grid-cols-[minmax(18rem,1fr)_auto] lg:items-center">
-      <HatCard hat={hat} className="bg-transparent p-0" />
-
-      <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
-        <div className="text-sm font-bold text-cream/80">
-          <p>Quantity {quantity}</p>
-          <p className="text-lg font-black text-gold">
-            Total {formatPrice(lineTotal)}
-          </p>
-        </div>
-        <Button
-          text="Order hat"
-          icon={<FiShoppingBag aria-hidden="true" />}
-          className="shrink-0"
-        />
-      </div>
-    </CardContainer>
+    <HatCard
+      hat={hat}
+      variant="order"
+      quantity={quantity}
+      isUpdating={isUpdating}
+      onQuantityChange={(nextQuantity) => onQuantityChange(item, nextQuantity)}
+      showOrderButton={false}
+    />
   );
 };
 
-export default function ShoppingCart({ items = [] }) {
-  if (!items.length) {
+export default function ShoppingCart({ items = [], profile }) {
+  const dispatch = useDispatch();
+  const [cartItems, setCartItems] = useState(items);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [updatingItemId, setUpdatingItemId] = useState(null);
+  const subtotal = useMemo(
+    () =>
+      cartItems.reduce(
+        (sum, item) =>
+          sum + Number(item.hat?.price || 0) * Number(item.quantity || 1),
+        0,
+      ),
+    [cartItems],
+  );
+  const totalQuantity = useMemo(
+    () =>
+      cartItems.reduce(
+        (sum, item) => sum + Math.max(1, Number(item.quantity || 1)),
+        0,
+      ),
+    [cartItems],
+  );
+
+  const updateCartItemQuantity = async (item, nextQuantity) => {
+    const safeQuantity = Math.max(1, Number(nextQuantity) || 1);
+
+    if (!item?.hat?.id || safeQuantity === Number(item.quantity || 1)) {
+      return;
+    }
+
+    const previousItems = cartItems;
+    setUpdatingItemId(item.id);
+    setCartItems((currentItems) =>
+      currentItems.map((currentItem) =>
+        currentItem.id === item.id
+          ? { ...currentItem, quantity: safeQuantity }
+          : currentItem,
+      ),
+    );
+
+    try {
+      const result = await setCartHatQuantity(item.hat.id, safeQuantity);
+
+      setCartItems((currentItems) =>
+        currentItems.map((currentItem) =>
+          currentItem.id === item.id
+            ? { ...currentItem, quantity: result.quantity }
+            : currentItem,
+        ),
+      );
+    } catch (error) {
+      setCartItems(previousItems);
+      dispatch(
+        toastStateFromRedux({
+          type: "error",
+          msg: getErrorMessage(error),
+        }),
+      );
+    } finally {
+      setUpdatingItemId(null);
+    }
+  };
+
+  const orderCart = async () => {
+    setIsCheckoutOpen(true);
+  };
+
+  const handleOrdered = (order) => {
+    setCartItems([]);
+    dispatch(
+      toastStateFromRedux({
+        type: "success",
+        msg: `Order #${String(order.id).slice(0, 8)} placed successfully.`,
+      }),
+    );
+  };
+
+  if (!cartItems.length) {
     return (
       <EmptyData
         title="Shopping cart"
-        subTitle="Hats you are preparing to order."
-        message="No cart items found."
-        variant="adminPanel"
+        subTitle="Your cart is ready when you are."
+        message="Browse hats and add a La Fidelite hat to start your order."
+        icon={<FaShoppingBag />}
       />
     );
   }
 
   return (
-    <section className="flex h-full w-full flex-col rounded-md bg-primary-bg p-3">
-      <div className="leading-none">
-        <h2 className="text-2xl font-bold text-primary-text">Shopping cart</h2>
-        <p className="text-sm leading-none text-secondary-text">
-          Hats you are preparing to order.
-        </p>
-      </div>
+    <>
+      <SectionContainer
+        title="Your Cart"
+        subTitle="Hats you are preparing to order."
+        className="rounded-md bg-primary-bg"
+        innerLayout="mt-3 grid gap-3 xl:grid-cols-[4fr_1.5fr]"
+      >
+        <div className="rounded-md bg-chocolate/25 px-4 py-2">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-4 pb-2 border-b border-chino/30 text-[10px] font-black uppercase text-chino max-sm:hidden">
+            <span>Product</span>
+            <span>Quantity</span>
+            <span className="text-right">Subtotal</span>
+          </div>
+          <div>
+            {cartItems.map((item) => (
+              <CartItem
+                key={item.id}
+                item={item}
+                isUpdating={updatingItemId === item.id}
+                onQuantityChange={updateCartItemQuantity}
+              />
+            ))}
+          </div>
+          <div className="flex border-t pt-3 border-chino/30 flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="text-xs font-black uppercase text-chino transition-colors hover:text-gold"
+            >
+              Continue shopping
+            </Link>
+            <p className="text-xs font-bold uppercase text-chino">
+              {totalQuantity} {totalQuantity === 1 ? "hat" : "hats"} in cart
+            </p>
+          </div>
+        </div>
 
-      <div className="mt-5 flex flex-col gap-4">
-        {items.map((item) => (
-          <CartItem key={item.id} item={item} />
-        ))}
-      </div>
-    </section>
+        <aside className="h-fit rounded-md bg-chocolate/25 p-3 text-cream xl:sticky xl:top-24">
+          <h3 className="text-xl font-bold uppercase tracking-normal text-cream">
+            Cart Summary
+          </h3>
+          <div className="mt-2 space-y-3 border-y border-chino/25 py-4 text-sm font-bold">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-chino">Items</span>
+              <span>{totalQuantity}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-chino">Shipping</span>
+              <span>Free</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-chino">Tax</span>
+              <span>{formatPrice(0)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-chino">Subtotal</span>
+              <span>{formatPrice(subtotal)}</span>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between gap-3 text-lg font-black">
+            <span>Total</span>
+            <span>{formatPrice(subtotal)}</span>
+          </div>
+
+          <Button
+            text="Order Hat"
+            className="mt-6 w-full"
+            disabled={Boolean(updatingItemId)}
+            onClick={orderCart}
+          />
+        </aside>
+      </SectionContainer>
+
+      {isCheckoutOpen && (
+        <OrderCheckoutModal
+          isOpen={isCheckoutOpen}
+          onClose={() => setIsCheckoutOpen(false)}
+          profile={profile}
+          items={cartItems}
+          mode="cart"
+          onOrdered={handleOrdered}
+        />
+      )}
+    </>
   );
 }

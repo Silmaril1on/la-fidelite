@@ -227,7 +227,7 @@ export default function CreateBudgetModal({ hat, isOpen, onClose, onSaved }) {
               isLoadingBudget ? "pointer-events-none opacity-45" : ""
             }`}
           >
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-5">
               {budgetFormConfig.map((field) =>
                 field.component === "select" ? (
                   <div key={field.name} className="flex flex-col">

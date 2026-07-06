@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import EmptyData from "@/app/[locale]/components/containers/EmptyData";
 import usePagination from "@/app/[locale]/lib/hooks/usePagination";
-import HatCard from "../components/HatCard";
+import HatCard from "../../../components/containers/HatCard";
 import CreateBudgetModal from "./CreateBudgetModal";
 
 const fetchAdminHats = async ({ limit, offset }) => {
@@ -84,6 +84,7 @@ const UpdateHats = ({ initialPage }) => {
             <HatCard
               key={hat.id}
               hat={hat}
+              variant="admin"
               editHref={`/admin-dashboard/create-hats?hatId=${hat.id}`}
               onBudgetClick={setBudgetHat}
             />

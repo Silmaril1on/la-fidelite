@@ -103,7 +103,7 @@ const HatImage = ({ imageSrc, name }) => (
 );
 
 const SummaryMetric = ({ icon: Icon, label, value, highlight = false }) => (
-  <div className="flex items-center justify-between gap-3 border-b border-gold/15 py-1 last:border-b-0">
+  <div className="flex items-center justify-between gap-3 border-b border-gold/15 py-1 last:border-b-0 ">
     <div className="flex items-center gap-2 text-[11px] font-black uppercase text-cream/75">
       <Icon aria-hidden="true" className="size-4 text-cream/55" />
       {label}
@@ -118,7 +118,7 @@ const SummaryMetric = ({ icon: Icon, label, value, highlight = false }) => (
 
 const Panel = ({ icon: Icon, title, children, className = "" }) => (
   <section className={`relative rounded-md p-4 ${className}`}>
-    <BorderSvg color="gold" radius={6} strokeWidth={1} />
+    {/* <BorderSvg color="gold" radius={6} strokeWidth={1} /> */}
     <div className="relative z-10">
       <header className="flex items-center gap-2 text-xs font-black uppercase text-cream/80">
         <Icon aria-hidden="true" className="size-4 text-gold" />
@@ -251,7 +251,7 @@ const HatBudgetCard = ({ hat }) => {
     <CardContainer contentClassName="grid gap-3 lg:grid-cols-[10.5rem_minmax(11rem,0.55fr)_minmax(24rem,1.25fr)_minmax(15rem,0.75fr)]">
       <HatImage imageSrc={imageSrc} name={hat?.name} />
 
-      <aside className="flex min-w-0 flex-col justify-between gap-5">
+      <aside className="flex min-w-0 flex-col justify-between gap-5 ">
         <div>
           <h3 className="text-xl font-black leading-tight text-cream">
             {hat?.name || "Untitled hat"}

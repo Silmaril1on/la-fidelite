@@ -1,6 +1,8 @@
 create table if not exists public.users (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null,
+  first_name text,
+  last_name text,
   email text not null unique,
   is_admin boolean not null default false,
   image_url jsonb,
@@ -8,12 +10,19 @@ create table if not exists public.users (
   city text,
   address text,
   phone_number text,
+  location_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 alter table public.users
   add column if not exists is_admin boolean not null default false;
+
+alter table public.users
+  add column if not exists first_name text;
+
+alter table public.users
+  add column if not exists last_name text;
 
 alter table public.users
   add column if not exists image_url jsonb;
@@ -29,6 +38,9 @@ alter table public.users
 
 alter table public.users
   add column if not exists phone_number text;
+
+alter table public.users
+  add column if not exists location_url text;
 
 alter table public.users enable row level security;
 

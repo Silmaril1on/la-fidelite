@@ -1,35 +1,88 @@
 "use client";
 
-import { useState } from "react";
-import { FiSave } from "react-icons/fi";
-import Button from "../../../components/buttons/Button";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import Input from "../../../components/forms/Input";
 import UploadImage from "../../../components/forms/UploadImage";
 
-const fields = [
-  { name: "display_name", label: "Display name", autoComplete: "name" },
-  { name: "phone_number", label: "Phone number", autoComplete: "tel" },
-  { name: "country", label: "Country", autoComplete: "country-name" },
-  { name: "city", label: "City", autoComplete: "address-level2" },
+const profileFields = [
+  {
+    name: "display_name",
+    label: "Display name",
+    autoComplete: "name",
+    wrapperClassName: "",
+  },
+  {
+    name: "first_name",
+    label: "First name",
+    autoComplete: "given-name",
+    wrapperClassName: "",
+  },
+  {
+    name: "last_name",
+    label: "Last name",
+    autoComplete: "family-name",
+    wrapperClassName: "",
+  },
+  {
+    name: "phone_number",
+    label: "Phone number",
+    autoComplete: "tel",
+    wrapperClassName: "",
+  },
+];
+
+const deliveryFields = [
+  {
+    name: "country",
+    label: "Country",
+    autoComplete: "country-name",
+    wrapperClassName: "",
+  },
+  {
+    name: "city",
+    label: "City",
+    autoComplete: "address-level2",
+    wrapperClassName: "",
+  },
   {
     name: "address",
     label: "Address",
     autoComplete: "street-address",
-    wrapperClassName: "sm:col-span-2",
+    wrapperClassName: "",
+  },
+  {
+    name: "location_url",
+    label: "Location URL",
+    autoComplete: "url",
+    wrapperClassName: "",
   },
 ];
 
-export default function UpdateProfile({ profile, onUpdated }) {
+const UpdateProfile = forwardRef(function UpdateProfile(
+  { profile, onUpdated, onSubmittingChange },
+  ref,
+) {
+  const formRef = useRef(null);
   const [form, setForm] = useState({
     display_name: profile.display_name || "",
+    first_name: profile.first_name || "",
+    last_name: profile.last_name || "",
     phone_number: profile.phone_number || "",
     country: profile.country || "",
     city: profile.city || "",
     address: profile.address || "",
+    location_url: profile.location_url || "",
   });
   const [avatarFiles, setAvatarFiles] = useState(null);
   const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      submit: () => formRef.current?.requestSubmit(),
+    }),
+    [],
+  );
 
   const updateField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -38,7 +91,7 @@ export default function UpdateProfile({ profile, onUpdated }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
-    setIsSubmitting(true);
+    onSubmittingChange?.(true);
 
     try {
       const body = new FormData();
@@ -66,39 +119,45 @@ export default function UpdateProfile({ profile, onUpdated }) {
     } catch (updateError) {
       setError(updateError.message);
     } finally {
-      setIsSubmitting(false);
+      onSubmittingChange?.(false);
     }
   };
 
+  const renderField = ({ name, wrapperClassName = "", ...field }) => {
+    return (
+      <div key={name} className={wrapperClassName}>
+        <Input
+          {...field}
+          name={name}
+          value={form[name]}
+          onChange={updateField(name)}
+          onLocationError={(locationError) => setError(locationError.message)}
+        />
+      </div>
+    );
+  };
+
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
+    <form ref={formRef} className="space-y-5" onSubmit={handleSubmit}>
       <UploadImage
         label="Profile image"
         value={profile.avatar_md || profile.avatar_sm}
         onChange={(nextFiles) => setAvatarFiles(nextFiles)}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        {fields.map(({ name, wrapperClassName = "", ...field }) => (
-          <div key={name} className={wrapperClassName}>
-            <Input {...field} value={form[name]} onChange={updateField(name)} />
-          </div>
-        ))}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {profileFields.map(renderField)}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {deliveryFields.map(renderField)}
       </div>
 
       {error && <p className="text-sm font-semibold text-crimson">{error}</p>}
-
-      <div className="flex justify-end">
-        <Button
-          id="save-profile-button"
-          type="submit"
-          text="Save profile"
-          icon={<FiSave aria-hidden="true" />}
-          loading={isSubmitting}
-          loadingText="Saving..."
-          ariaLabel="Save profile changes"
-        />
-      </div>
     </form>
   );
-}
+});
+
+UpdateProfile.displayName = "UpdateProfile";
+
+export default UpdateProfile;

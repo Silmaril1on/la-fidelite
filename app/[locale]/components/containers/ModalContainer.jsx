@@ -33,7 +33,11 @@ export default function ModalContainer({
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? "modal-title" : undefined}
-            className={`relative max-h-[90vh] rounded-md w-full overflow-y-auto overflow-x-hidden bg-primary-bg p-5 shadow-2xl ${maxWidth}`}
+            className={`relative max-h-[90vh] rounded-md w-full overflow-y-auto overflow-x-hidden  p-5 shadow-2xl ${maxWidth}`}
+            style={{
+              background:
+                "linear-gradient(180deg, #76481b 0%, #6b4114 30%, #58340f 70%, #3d2309 100%)",
+            }}
           >
             <div className="mb-4 flex items-center justify-between gap-4">
               {title && (
@@ -46,7 +50,7 @@ export default function ModalContainer({
                   type="button"
                   onClick={onClose}
                   aria-label="Close modal"
-                  className="ml-auto text-xl text-cream duration-300 hover:rotate-90 hover:text-chocolate"
+                  className="ml-auto text-xl text-cream duration-300 hover:rotate-90 cursor-pointer"
                 >
                   <IoMdClose />
                 </button>
@@ -61,7 +65,7 @@ export default function ModalContainer({
                   type="button"
                   onClick={onSubmit}
                   disabled={disabled || loading}
-                  className="h-12 bg-primary-bg px-6 text-sm font-bold uppercase text-primary-text transition-colors hover:bg-chocolate disabled:cursor-wait disabled:opacity-70"
+                  className="py-3 bg-primary-bg/70 px-6 rounded-sm text-sm font-bold uppercase text-cream transition-colors hover:bg-primary-bg disabled:cursor-wait disabled:opacity-70"
                 >
                   {loading ? "Saving..." : submitText}
                 </button>

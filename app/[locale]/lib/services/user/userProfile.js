@@ -2,14 +2,17 @@ const USERS_TABLE = "users";
 const AVATAR_BUCKET = "user_avatars";
 
 export const USER_PROFILE_COLUMNS =
-  "id,display_name,email,is_admin,image_url,country,city,address,phone_number,created_at,updated_at";
+  "id,display_name,first_name,last_name,email,is_admin,image_url,country,city,address,phone_number,location_url,created_at,updated_at";
 
 const PROFILE_FIELDS = [
   "display_name",
+  "first_name",
+  "last_name",
   "country",
   "city",
   "address",
   "phone_number",
+  "location_url",
 ];
 
 export const normalizeProfile = (profile) => {

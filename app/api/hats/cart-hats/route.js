@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "../../../[locale]/lib/supabase/supab
 import {
   addCartHat,
   getCartHatState,
+  updateCartHatQuantity,
 } from "../../../[locale]/lib/services/cart-items/cartItems";
 import { getCurrentUser } from "../../../[locale]/lib/services/user/userProfile";
 
@@ -78,6 +79,25 @@ export async function POST(request) {
     revalidateCart();
 
     return NextResponse.json(state, { status: 201 });
+  } catch (error) {
+    return jsonError(error.message, getStatus(error));
+  }
+}
+
+export async function PATCH(request) {
+  try {
+    const { supabase, user } = await getRequestContext();
+    const payload = await getRequestPayload(request);
+    const state = await updateCartHatQuantity({
+      supabase,
+      userId: user.id,
+      hatId: payload?.hatId,
+      quantity: payload?.quantity,
+    });
+
+    revalidateCart();
+
+    return NextResponse.json(state);
   } catch (error) {
     return jsonError(error.message, getStatus(error));
   }

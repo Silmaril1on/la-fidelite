@@ -31,6 +31,14 @@ const dashboardLinks = [
     ariaLabel: "View admin dashboard budget",
   },
   {
+    id: "admin-orders",
+    href: "/admin-dashboard/orders",
+    label: "Orders",
+    icon: "orders",
+    panelId: "admin-orders-panel",
+    ariaLabel: "View customer orders",
+  },
+  {
     id: "task-manager",
     href: "/admin-dashboard/task-manager",
     label: "Tasks",

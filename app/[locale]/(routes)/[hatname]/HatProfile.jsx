@@ -85,7 +85,7 @@ const DetailPill = ({ icon: Icon, children }) => (
 );
 
 const MaterialPill = ({ children }) => (
-  <span className="inline-flex items-center gap-2 rounded-sm bg-chino/10 px-3 py-1.5 text-[0.68rem] font-black uppercase text-cream ring-1 ring-cream/15">
+  <span className="inline-flex items-center gap-2 rounded-full  px-3 py-1.5 text-[0.68rem] font-black uppercase text-cream shadow-[-2px_-2px_10px_rgba(255,235,205,0.25),2px_2px_10px_rgba(45,20,5,1)]">
     <FiFeather aria-hidden="true" className="size-3.5 text-gold" />
     {children}
   </span>
@@ -172,7 +172,7 @@ const ImageSide = ({
   title,
 }) => {
   return (
-    <Motion animation="fade" className="relative min-h-0 overflow-hidden">
+    <Motion animation="fade" className="relative rounded-md overflow-hidden">
       <Motion
         animation="left"
         delay={1.3}
@@ -223,7 +223,7 @@ const DetailsSide = ({
   favoriteButton,
 }) => {
   return (
-    <div className="relative flex min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-md bg-black/18 p-5 shadow-[0_22px_55px_rgba(0,0,0,0.22)] backdrop-blur-sm lg:p-6">
+    <div className="relative flex min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-md bg-[radial-gradient(circle_at_26%_16%,rgba(252,185,19,0.28),transparent_25%),linear-gradient(135deg,#120b03_0%,#6b4114_45%,#1d1005_100%)] p-5 shadow-[0_22px_55px_rgba(0,0,0,0.22)] backdrop-blur-sm lg:p-6">
       <BorderSvg radius={8} strokeWidth={1.1} fadeAt={38} />
       <div className="relative z-10 min-h-0 space-y-4 overflow-hidden">
         <div>
@@ -255,7 +255,7 @@ const DetailsSide = ({
             </span>
           )}
           {hat?.sale && (
-            <span className="rounded-full border border-gold/35 px-3 py-1 text-xs font-black uppercase text-gold">
+            <span className="rounded-full font-black px-3 py-1 text-xs uppercase text-gold shadow-[-2px_-2px_10px_rgba(255,235,205,0.25),2px_2px_10px_rgba(45,20,5,1)]">
               {hat.sale_perc ? `${hat.sale_perc}% off` : "Sale"}
             </span>
           )}
@@ -341,7 +341,7 @@ const DetailsSide = ({
                 <span
                   key={`${color}-${index}`}
                   aria-label={color}
-                  className="size-7 rounded-full border border-gold shadow-lg"
+                  className="size-7 rounded-full border-2 border-gold shadow-lg"
                   style={{ backgroundColor: color }}
                 />
               ))}
@@ -352,20 +352,21 @@ const DetailsSide = ({
       </div>
 
       <div className="relative z-10 mt-4 flex items-center space-x-4">
-        <Button
-          text="Add to cart"
-          icon={<FiShoppingBag aria-hidden="true" />}
-          variant="gradient"
-          loading={isCartLoading}
-          onClick={onAddToCart}
-          className="w-full rounded-sm"
-        />
-        <Button
-          text="Buy now"
-          icon={<FiZap aria-hidden="true" />}
-          variant="outline"
-          className="w-full border-gold bg-transparent text-gold hover:bg-gold hover:text-chocolate"
-        />
+        <div className="grid grid-cols-2 w-full gap-3">
+          <Button
+            text="Add to cart"
+            icon={<FiShoppingBag aria-hidden="true" />}
+            variant="gradient"
+            loading={isCartLoading}
+            onClick={onAddToCart}
+            className="w-full rounded-sm"
+          />
+          <Button
+            text="Buy now"
+            icon={<FiZap aria-hidden="true" />}
+            variant="outline"
+          />
+        </div>
         {favoriteButton}
       </div>
     </div>
@@ -392,11 +393,14 @@ const FeaturesSection = () => {
     },
   ];
   return (
-    <div className="relative w-full lg:max-w-[80%] mx-auto hidden overflow-hidden rounded-md bg-black/14 p-6 backdrop-blur-sm lg:block">
-      <BorderSvg radius={8} strokeWidth={1} fadeAt={52} />
-      <div className="relative z-10 grid grid-cols-4 gap-5">
+    <div className="relative w-full lg:max-w-[80%] mx-auto hidden overflow-hidden rounded-md p-6 backdrop-blur-sm lg:block">
+      {/* <BorderSvg radius={8} strokeWidth={1} fadeAt={32} /> */}
+      <div className="relative z-10 grid grid-cols-4 gap-7">
         {featureItems.map(({ icon: Icon, title, text }) => (
-          <div key={title} className="flex min-w-0 items-center gap-3">
+          <div
+            key={title}
+            className="flex min-w-0 p-3 items-center gap-3 rounded-full shadow-[-4px_-4px_10px_rgba(255,235,205,0.15),4px_4px_10px_rgba(45,20,5,0.65)]"
+          >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
               <Icon aria-hidden="true" className="size-5" />
             </span>

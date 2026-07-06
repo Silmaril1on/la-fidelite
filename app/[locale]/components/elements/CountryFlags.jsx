@@ -242,7 +242,7 @@ export const CountryFlags = ({
 
   return (
     <span
-      className={`flex w-fit justify-start items-center gap-1 *:leading-none tracking-[0.5px] text-cream ${className}`}
+      className={`flex w-fit justify-start items-center gap-1 *:capitalize *:leading-none tracking-[0.5px] text-cream ${className}`}
     >
       {countryCode && (
         <ReactCountryFlag
@@ -252,7 +252,7 @@ export const CountryFlags = ({
           title={country}
         />
       )}
-      {country && <span className={`${textClass} `}>{country}</span>}
+      {country && <span className={`${textClass} pl-1`}>{country}</span>}
       {city && <span className={`${textClass}`}>{city}</span>}
     </span>
   );
